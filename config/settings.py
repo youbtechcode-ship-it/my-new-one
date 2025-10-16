@@ -167,6 +167,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'user': '20/min',
         'anon': '10/min',
+        'search': '30/day',
     },
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
     'PAGE_SIZE': 20,
@@ -205,5 +206,14 @@ CSRF_TRUSTED_ORIGINS = [
 CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    }
+}
+
+# Cache backend (in-memory for dev)
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'youbgram-local',
+        'TIMEOUT': 60 * 60,  # default 1h; views may override
     }
 }

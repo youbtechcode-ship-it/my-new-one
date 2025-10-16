@@ -11,7 +11,12 @@ import os
 from channels.routing import ProtocolTypeRouter, URLRouter
 from channels.auth import AuthMiddlewareStack
 from django.core.asgi import get_asgi_application
-from django.urls import path
+from django.urls import path, re_path
+from core.consumers import FeedConsumer
+from xp.consumers import XPConsumer, LeaderboardConsumer
+from ads.consumers import AdsConsumer
+from chat.consumers import ChatConsumer
+from notifications.consumers import NotifyConsumer
 
 # Placeholder websocket routers; modules may be defined later
 async def empty_app(scope, receive, send):
@@ -24,14 +29,13 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 
 django_asgi_app = get_asgi_application()
 
-# Simple router to reserve websocket endpoints; real consumers wired later
 websocket_urlpatterns = [
-    path('ws/feed/', empty_app),
-    path('ws/notify/', empty_app),
-    path('ws/xp/', empty_app),
-    path('ws/ads/', empty_app),
-    path('ws/leaderboard/', empty_app),
-    path('ws/chat/<int:id>/', empty_app),
+    path('ws/feed/', FeedConsumer.as_asgi()),
+    path('ws/notify/', NotifyConsumer.as_asgi()),
+    path('ws/xp/', XPConsumer.as_asgi()),
+    path('ws/ads/', AdsConsumer.as_asgi()),
+    path('ws/leaderboard/', LeaderboardConsumer.as_asgi()),
+    path('ws/chat/<int:id>/', ChatConsumer.as_asgi()),
 ]
 
 application = ProtocolTypeRouter({

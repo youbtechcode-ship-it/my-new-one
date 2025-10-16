@@ -8,6 +8,8 @@ class User(AbstractUser):
     level = models.PositiveIntegerField(default=0)
     last_activity = models.DateTimeField(null=True, blank=True)
     device_count = models.PositiveSmallIntegerField(default=0)
+    failed_logins = models.PositiveSmallIntegerField(default=0)
+    lock_until = models.DateTimeField(null=True, blank=True)
 
     REQUIRED_FIELDS = ["email"]
 

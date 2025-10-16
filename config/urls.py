@@ -19,6 +19,15 @@ from django.urls import path, include, re_path
 from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
+from rest_framework.routers import DefaultRouter
+
+from posts.views import PostViewSet
+from ads.views import AdViewSet
+from explore.views import search, trending
+
+router = DefaultRouter()
+router.register(r'posts', PostViewSet, basename='post')
+router.register(r'ads', AdViewSet, basename='ad')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -26,8 +35,10 @@ urlpatterns = [
     # API namespaces
     path('api/accounts/', include('accounts.urls')),
     path('api/profiles/', include('profiles.urls')),
-    path('api/posts/', include('posts.urls')),
-    path('api/ads/', include('ads.urls')),
+    path('api/', include(router.urls)),
+    path('api/search/', search),
+    path('api/trending/', trending),
+    # ad clicks handled via viewset action
     path('api/chat/', include('chat.urls')),
     path('api/notifications/', include('notifications.urls')),
     path('api/xp/', include('xp.urls')),
