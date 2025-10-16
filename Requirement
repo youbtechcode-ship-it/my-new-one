@@ -1,0 +1,417 @@
+YouBGram — Final Full Application (Single Server Run)
+⚙️ Core Stack
+Layer	Technology
+Frontend (UI)	React (build served by Django) + Tailwind CSS + Framer Motion
+Backend (API)	Django + Django REST Framework
+Realtime Engine	Django Channels (WebSocket)
+Database	SQLite
+Images / Media	Django Media Storage + Pillow Compression
+Run Command	python manage.py runserver (runs backend + frontend + WebSocket simultaneously)
+🧠 Application Personality
+Attribute	Description
+Identity	Professional, fast, premium, emotional feel like Instagram x Apple
+Color Theme	Black background (#000000), white surface (#FFFFFF), sky-blue accent (#00BFFF)
+Font	SF Pro Display (title) + Inter (body)
+Animation	Framer Motion-inspired: subtle fade, slide, and spring transitions (180–250ms)
+Experience Goal	One unified, calm, real-time experience — nothing reloads, everything slides and breathes
+🧩 Full Feature List (Detailed)
+1️⃣ Authentication System
+
+Purpose: Secure user login/signup + account protection.
+
+🔹 Features:
+
+Email + password authentication (no OTP)
+
+JWT-based session management (stored in HTTP-only cookie)
+
+Password hashing (Django default PBKDF2)
+
+Auto profile creation on signup
+
+Max 2 devices per user (stored in DB)
+
+Auto logout after 10 days inactivity
+
+Password change (requires old password)
+
+Session expiry and refresh tokens
+
+5 failed logins = 10-min lock
+
+🔹 UI:
+
+Single-page login/signup screen
+
+Smooth form transitions
+
+Real-time validation (email, password strength)
+
+Animated success redirect to Home Feed
+
+2️⃣ Home Feed (Realtime + Dynamic)
+
+Purpose: Central hub showing all user posts + dynamic ads.
+
+🔹 Features:
+
+Post = text (≤200 chars) + optional image (<300KB)
+
+Infinite scroll + lazy load
+
+Likes, comments, shares
+
+Live feed updates via WebSocket (/ws/feed/)
+
+Auto-refresh on new post from others
+
+Cache last 50 posts locally
+
+Injected Ads after every 5th post (from backend Ad table)
+
+XP reward for engagement actions
+
+🔹 Realtime:
+
+Django Channels broadcasts new posts instantly
+
+Clients auto-update feed without refresh
+
+🔹 UI:
+
+Responsive card layout
+
+Animated fade-in posts
+
+Like heart animation
+
+“Sponsored” tag for ad cards
+
+Pull-to-refresh for mobile
+
+3️⃣ Create Post
+
+Purpose: Let users upload new posts quickly.
+
+🔹 Features:
+
+Slide-up modal for post creation
+
+Text + image input
+
+Image compression before upload (via Pillow)
+
+Real-time feed update after success
+
+Limit: 2 posts/day
+
+Max 100 posts/user
+
+Auto-delete oldest when limit exceeded
+
+🔹 UI:
+
+Floating “+” button
+
+Slide-up form (Framer-style motion)
+
+Live preview before upload
+
+Progress bar on upload
+
+XP +15 popup animation
+
+4️⃣ Explore / Search System
+
+Purpose: Discover content & people easily.
+
+🔹 Features:
+
+Search by username, tag, or post keyword
+
+Trending section (based on likes + XP)
+
+Auto-suggestions (debounced search)
+
+Limit 30 queries/day
+
+Cached search results (24h)
+
+🔹 UI:
+
+Sticky top search bar
+
+Tabs: Users | Posts | XP Leaderboard
+
+Animated search results
+
+Responsive grid layout
+
+5️⃣ Messaging System (Realtime Chat)
+
+Purpose: Real-time chat between users.
+
+🔹 Features:
+
+One-to-one text + emoji chat
+
+Typing indicator
+
+Seen/Delivered status
+
+Limit 50 messages/day
+
+Auto-delete after 48 hours
+
+Max 10 active chat partners
+
+🔹 WebSocket:
+
+Channel: /ws/chat/<user_id>/
+
+Events: send_message, receive_message, typing, seen_message
+
+🔹 UI:
+
+Bubble chat design (blue/white)
+
+Scroll-to-bottom auto
+
+Typing pulse animation
+
+Swipe down to close chat (mobile)
+
+6️⃣ Notifications Center
+
+Purpose: Notify user about activity instantly.
+
+🔹 Features:
+
+Realtime WebSocket push (/ws/notify/)
+
+Types: like, comment, follow, message, XP updates
+
+Mark as read/unread
+
+“Clear all” option
+
+Auto-delete after 7 days
+
+Max 50 stored notifications
+
+🔹 UI:
+
+Slide-in right panel (desktop)
+
+Badge count indicator
+
+Fade-in notification cards
+
+Icon + text layout
+
+7️⃣ Profile System
+
+Purpose: Personal identity & analytics.
+
+🔹 Features:
+
+Profile photo (<100KB, compressed)
+
+Name, bio, username
+
+Bio ≤120 chars
+
+XP, Level, and followers display
+
+Edit profile modal (limit 2/day)
+
+My posts grid view
+
+Delete account option
+
+🔹 UI:
+
+Top banner with blurred background
+
+Circular avatar
+
+XP progress ring (sky blue)
+
+Weekly XP chart
+
+Animated level-up confetti
+
+8️⃣ XP & Level System
+
+Purpose: Gamify engagement.
+
+🔹 XP Logic:
+Action	XP Gain	Limit
+New Post	+15	2/day
+Like	+2	20/day
+Receive Like	+3	∞
+Message Sent	+1	50/day
+Profile Update	+5	1/day
+Daily Login	+10	1/day
+Comment	+3	15/day
+Gain Follower	+5	∞
+Max XP/Day	500	Hard limit
+
+Level formula: floor(sqrt(XP / 50))
+
+Weekly XP log stored (JSON field)
+
+Global XP leaderboard (via /ws/leaderboard/)
+
+🔹 UI:
+
+Animated XP progress bar
+
+XP popup toast (“+15 XP earned!”)
+
+Weekly XP chart
+
+Level-up confetti
+
+Leaderboard modal (Top 50)
+
+9️⃣ Dynamic Ad System
+
+Purpose: Display ads seamlessly like Instagram.
+
+🔹 Features:
+
+Ads fetched dynamically from Django backend
+
+Appear after every 5th post
+
+Image (<150KB), title (≤50 chars), caption (≤150 chars), link
+
+Click → open in new tab
+
+Cached for 24 hours
+
+Rotate every 24h
+
+1 click/user/ad per 12h
+
+🔹 WebSocket:
+
+/ws/ads/ channel pushes new/updated ads
+
+🔹 UI:
+
+Ad card identical to post card
+
+“Sponsored” label
+
+Smooth fade-in animation
+
+🔟 Settings System
+
+Purpose: Customization & control.
+
+🔹 Features:
+
+Theme toggle (Dark / Light / AMOLED)
+
+Accent color picker (default sky blue)
+
+Change password
+
+Logout all devices
+
+Clear cache
+
+Privacy setting (Public/Private)
+
+Delete account confirmation
+
+🔹 UI:
+
+Card-style grouped settings
+
+Smooth toggle animations
+
+Accent color live preview
+
+Sky blue accent theme default
+
+🗃️ Database Structure (SQLite)
+Table	Description
+users	Auth & identity (email, username, password, xp, level, devices)
+profiles	User details (bio, avatar, created_at)
+posts	Posts (text, image, likes, comments)
+likes	User ↔ Post relations
+comments	Text comments
+messages	Chat between users
+notifications	Alerts (like, message, follow)
+ads	Admin-managed dynamic ads
+xp_log	XP records per action
+analytics	Weekly XP JSON
+settings	User preferences (theme, accent)
+🔗 Realtime WebSocket Channels
+Channel	Event	Description
+/ws/feed/	new_post	Broadcast post updates
+/ws/chat/<id>/	new_message, typing, seen	Chat realtime
+/ws/notify/	new_notification	Push notifications
+/ws/xp/	xp_update	XP live updates
+/ws/ads/	new_ad	Dynamic ad refresh
+/ws/leaderboard/	leaderboard_update	Global rank updates
+🎨 Responsive Design Rules
+Device	Layout	Navigation
+Mobile (≤768px)	Single-column	Bottom nav bar
+Tablet (768–1200px)	Dual-column	Feed + Explore
+Desktop (≥1200px)	Three-column	Sidebar + Feed + Right panel
+Wide screen	Centered content	1100px max width
+⚡ Performance Optimizations
+
+Cached feed (IndexedDB/localStorage)
+
+Lazy load images with Next/Image logic equivalent
+
+WebSocket + REST hybrid fetch
+
+Rate limit = 20 requests/min/user
+
+Database vacuum weekly
+
+Async signals for notifications
+
+Compression for uploads
+
+Fast pagination for posts
+
+🔒 Security Layer
+
+JWT + HTTP-only cookie auth
+
+Rate limit & IP tracking
+
+CSRF protection for forms
+
+Sanitized inputs (text safe from XSS)
+
+Restricted upload MIME types
+
+HTTPS enforced in production
+
+Secure session expiry
+
+💡 Developer Summary
+Run Command	Description
+python manage.py runserver	Starts backend API, serves React build, and runs WebSocket realtime server on single domain
+
+Everything — frontend, backend, WebSocket, database — runs together automatically.
+Django serves the React static files, API endpoints, and manages live connections.
+
+✅ Final Application Behavior Summary
+
+System	Behavior
+Run Type	Single server process (no separate frontend server)
+Realtime	All actions (posts, chat, XP, ads, notifications) update instantly
+Theme	Black/White/Sky Blue high contrast, customizable
+Experience	Native feel, soft motion, instant feedback
+Performance	Lightweight SQLite backend, fast WebSocket updates
+Security	JWT auth, encrypted sessions, hashed passwords
+UI Personality	Calm, fluid, premium iPhone-style layout
